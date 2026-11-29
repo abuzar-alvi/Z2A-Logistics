@@ -33,5 +33,5 @@ if(BUILD_TESTING)
         tests/PersistenceTests.cpp
     )
     target_link_libraries(Z2A_Logistics_PersistenceTests PRIVATE Qt6::Core)
-    add_test(NAME persistence COMMAND Z2A_Logistics_PersistenceTests)
+    add_test(NAME core_regressions COMMAND Z2A_Logistics_PersistenceTests)
 endif()

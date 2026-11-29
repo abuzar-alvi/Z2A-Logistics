@@ -205,6 +205,43 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    const QString duplicateSupplier = runLogisticsAction(
+        "Add Supplier", {"101", "Duplicate", "555-0101", "Widgets", "4.25"});
+    const QString invalidPurchaseOrder = runLogisticsAction(
+        "Create Purchase Order", {"503", "999", "404", "2", "4.25"});
+    const QString invalidSalesOrder = runLogisticsAction(
+        "Create Sales Order", {"602", "999", "404", "1", "1.00"});
+    const QString invalidSalesProduct = runLogisticsAction(
+        "Create Sales Order", {"603", "303", "999"});
+    const QString invalidShipment = runLogisticsAction(
+        "Create Shipment", {"704", "999", "Destination", "1", "2"});
+    const QString blankCustomer = runLogisticsAction(
+        "Register Customer", {"777", "   ", "555-0777", "12 Main Street"});
+    const QString blankProduct = runLogisticsAction(
+        "Add Product", {"505", "   "});
+
+    if (!expect(duplicateSupplier.contains("Supplier ID already exists"),
+                "duplicate supplier IDs are rejected") ||
+        !expect(invalidPurchaseOrder.contains("Supplier ID does not exist") &&
+                !po1Exists && !po3Exists,
+                "purchase orders require a registered supplier") ||
+        !expect(invalidSalesOrder.contains("Customer ID does not exist") &&
+                !order2Exists && !order3Exists && product1Quantity == 5,
+                "sales orders require a registered customer without deducting stock") ||
+        !expect(invalidSalesProduct.contains("Product ID does not exist") &&
+                !order2Exists && !order3Exists && product1Quantity == 5,
+                "sales orders require a registered product without deducting stock") ||
+        !expect(invalidShipment.contains("Sales Order ID does not exist") &&
+                !shipment1Exists && !shipment2Exists,
+                "shipments require a registered sales order") ||
+        !expect(blankCustomer.contains("cannot be blank") && !customer1Exists && !customer2Exists,
+                "customer details cannot be whitespace-only") ||
+        !expect(blankProduct.contains("cannot be blank") && !product2Exists,
+                "product names cannot be whitespace-only"))
+    {
+        return 1;
+    }
+
     QFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) ||
         file.write("{invalid json") < 0)

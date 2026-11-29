@@ -37,6 +37,7 @@ The ready-to-run application and its Qt/MinGW runtime files are included. No Qt,
 - Customer and sales-order management.
 - Shipment status and vehicle/transport cost management.
 - Searchable tables and inventory, procurement, sales, shipment, warehouse, transport, and full logistics reports.
+- Input checks reject duplicate IDs, blank required details, and orders or shipments that reference missing records.
 
 ## Data behavior and scope
 

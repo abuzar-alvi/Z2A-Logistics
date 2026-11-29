@@ -555,6 +555,59 @@ void printInfo(string message)
 //   SECTION 13: UTILITY / CALCULATION FUNCTIONS
 // ============================================================
 
+bool isBlank(const string &value)
+{
+    return value.find_first_not_of(" \t\r\n") == string::npos;
+}
+
+bool idExistsInSlots(int candidate, int id1, bool exists1,
+                     int id2, bool exists2, int id3, bool exists3)
+{
+    return (exists1 && id1 == candidate) ||
+           (exists2 && id2 == candidate) ||
+           (exists3 && id3 == candidate);
+}
+
+bool productIdExists(int id)
+{
+    return idExistsInSlots(id, product1ID, product1Exists,
+                           product2ID, product2Exists, product3ID, product3Exists);
+}
+
+bool supplierIdExists(int id)
+{
+    return idExistsInSlots(id, supplier1ID, supplier1Exists,
+                           supplier2ID, supplier2Exists, supplier3ID, supplier3Exists);
+}
+
+bool customerIdExists(int id)
+{
+    return idExistsInSlots(id, customer1ID, customer1Exists,
+                           customer2ID, customer2Exists, customer3ID, customer3Exists);
+}
+
+bool purchaseOrderIdExists(int id)
+{
+    return idExistsInSlots(id, po1ID, po1Exists, po2ID, po2Exists, po3ID, po3Exists);
+}
+
+bool salesOrderIdExists(int id)
+{
+    return idExistsInSlots(id, order1ID, order1Exists, order2ID, order2Exists, order3ID, order3Exists);
+}
+
+bool shipmentIdExists(int id)
+{
+    return idExistsInSlots(id, shipment1ID, shipment1Exists,
+                           shipment2ID, shipment2Exists, shipment3ID, shipment3Exists);
+}
+
+bool vehicleIdExists(int id)
+{
+    return idExistsInSlots(id, vehicle1ID, vehicle1Exists,
+                           vehicle2ID, vehicle2Exists, vehicle3ID, vehicle3Exists);
+}
+
 // --- countActiveProducts(): Returns number of products added ---
 int countActiveProducts()
 {
@@ -1363,22 +1416,9 @@ void addProduct()
         return;
     }
 
-    // Check for duplicate ID (simple check against existing products)
-    if (product1Exists && product1ID == newID)
+    if (productIdExists(newID))
     {
-        printError("Product ID already exists in Slot 1.");
-        pauseScreen();
-        return;
-    }
-    if (product2Exists && product2ID == newID)
-    {
-        printError("Product ID already exists in Slot 2.");
-        pauseScreen();
-        return;
-    }
-    if (product3Exists && product3ID == newID)
-    {
-        printError("Product ID already exists in Slot 3.");
+        printError("Product ID already exists.");
         pauseScreen();
         return;
     }
@@ -1389,9 +1429,9 @@ void addProduct()
     resetColor();
     getline(cin, newName);
 
-    if (newName == "")
+    if (isBlank(newName))
     {
-        printError("Product name cannot be empty.");
+        printError("Product name cannot be blank.");
         pauseScreen();
         return;
     }
@@ -1781,6 +1821,14 @@ void addWarehouse()
         return;
     }
 
+    if (idExistsInSlots(newID, warehouse1ID, warehouse1Exists,
+                        warehouse2ID, warehouse2Exists, warehouse3ID, warehouse3Exists))
+    {
+        printError("Warehouse ID already exists.");
+        pauseScreen();
+        return;
+    }
+
     setColor(COLOR_MENU_ITEM);
     cout << "  Enter Warehouse Name: ";
     resetColor();
@@ -1790,6 +1838,13 @@ void addWarehouse()
     cout << "  Enter Warehouse Location: ";
     resetColor();
     getline(cin, newLocation);
+
+    if (isBlank(newName) || isBlank(newLocation))
+    {
+        printError("Warehouse name and location cannot be blank.");
+        pauseScreen();
+        return;
+    }
 
     setColor(COLOR_MENU_ITEM);
     cout << "  Enter Storage Capacity (units): ";
@@ -2062,6 +2117,14 @@ void addSupplier()
         return;
     }
 
+    if (idExistsInSlots(newID, supplier1ID, supplier1Exists,
+                        supplier2ID, supplier2Exists, supplier3ID, supplier3Exists))
+    {
+        printError("Supplier ID already exists.");
+        pauseScreen();
+        return;
+    }
+
     setColor(COLOR_MENU_ITEM);
     cout << "  Enter Supplier Name: ";
     resetColor();
@@ -2076,6 +2139,13 @@ void addSupplier()
     cout << "  Enter Supplied Product: ";
     resetColor();
     getline(cin, newProduct);
+
+    if (isBlank(newName) || isBlank(newContact) || isBlank(newProduct))
+    {
+        printError("Supplier name, contact, and supplied product cannot be blank.");
+        pauseScreen();
+        return;
+    }
 
     setColor(COLOR_MENU_ITEM);
     cout << "  Enter Unit Price (PKR): ";
@@ -2275,17 +2345,38 @@ void createPurchaseOrder()
         return;
     }
 
+    if (purchaseOrderIdExists(newID))
+    {
+        printError("Purchase Order ID already exists.");
+        pauseScreen();
+        return;
+    }
+
     setColor(COLOR_MENU_ITEM);
     cout << "  Enter Supplier ID: ";
     resetColor();
     cin >> newSupplierID;
     cin.ignore();
 
+    if (!supplierIdExists(newSupplierID))
+    {
+        printError("Supplier ID does not exist. Add or select a registered supplier.");
+        pauseScreen();
+        return;
+    }
+
     setColor(COLOR_MENU_ITEM);
     cout << "  Enter Product ID: ";
     resetColor();
     cin >> newProductID;
     cin.ignore();
+
+    if (!productIdExists(newProductID))
+    {
+        printError("Product ID does not exist. Add or select a registered product.");
+        pauseScreen();
+        return;
+    }
 
     setColor(COLOR_MENU_ITEM);
     cout << "  Enter Quantity to Order: ";
@@ -2560,6 +2651,14 @@ void registerCustomer()
         return;
     }
 
+    if (idExistsInSlots(newID, customer1ID, customer1Exists,
+                        customer2ID, customer2Exists, customer3ID, customer3Exists))
+    {
+        printError("Customer ID already exists.");
+        pauseScreen();
+        return;
+    }
+
     setColor(COLOR_MENU_ITEM);
     cout << "  Enter Customer Name: ";
     resetColor();
@@ -2574,6 +2673,13 @@ void registerCustomer()
     cout << "  Enter Delivery Address: ";
     resetColor();
     getline(cin, newAddress);
+
+    if (isBlank(newName) || isBlank(newContact) || isBlank(newAddress))
+    {
+        printError("Customer name, contact, and delivery address cannot be blank.");
+        pauseScreen();
+        return;
+    }
 
     if (slot == 1)
     {
@@ -2772,6 +2878,14 @@ void createSalesOrder()
         return;
     }
 
+    if (idExistsInSlots(newOrderID, order1ID, order1Exists,
+                        order2ID, order2Exists, order3ID, order3Exists))
+    {
+        printError("Sales Order ID already exists.");
+        pauseScreen();
+        return;
+    }
+
     // Show customers
     setColor(COLOR_SUBTEXT);
     cout << "  Available Customers:" << endl;
@@ -2786,6 +2900,13 @@ void createSalesOrder()
     cin >> newCustID;
     cin.ignore();
 
+    if (!customerIdExists(newCustID))
+    {
+        printError("Customer ID does not exist. Register or select a customer first.");
+        pauseScreen();
+        return;
+    }
+
     // Show products
     setColor(COLOR_SUBTEXT);
     cout << "  Available Products:" << endl;
@@ -2799,6 +2920,13 @@ void createSalesOrder()
     resetColor();
     cin >> newProdID;
     cin.ignore();
+
+    if (!productIdExists(newProdID))
+    {
+        printError("Product ID does not exist. Add or select a product first.");
+        pauseScreen();
+        return;
+    }
 
     setColor(COLOR_MENU_ITEM);
     cout << "  Enter Quantity: ";
@@ -3041,16 +3169,44 @@ void createShipment()
     cin >> newShipID;
     cin.ignore();
 
+    if (newShipID <= 0)
+    {
+        printError("Shipment ID must be positive.");
+        pauseScreen();
+        return;
+    }
+
+    if (shipmentIdExists(newShipID))
+    {
+        printError("Shipment ID already exists.");
+        pauseScreen();
+        return;
+    }
+
     setColor(COLOR_MENU_ITEM);
     cout << "  Enter Order ID this shipment is for: ";
     resetColor();
     cin >> newOrderID;
     cin.ignore();
 
+    if (!salesOrderIdExists(newOrderID))
+    {
+        printError("Sales Order ID does not exist. Create or select an order first.");
+        pauseScreen();
+        return;
+    }
+
     setColor(COLOR_MENU_ITEM);
     cout << "  Enter Destination: ";
     resetColor();
     getline(cin, newDest);
+
+    if (isBlank(newDest))
+    {
+        printError("Shipment destination cannot be blank.");
+        pauseScreen();
+        return;
+    }
 
     setColor(COLOR_MENU_ITEM);
     cout << "  Enter Delivery Distance (km): ";
@@ -3337,6 +3493,20 @@ void addVehicle()
     cin >> newID;
     cin.ignore();
 
+    if (newID <= 0)
+    {
+        printError("Vehicle ID must be positive.");
+        pauseScreen();
+        return;
+    }
+
+    if (vehicleIdExists(newID))
+    {
+        printError("Vehicle ID already exists.");
+        pauseScreen();
+        return;
+    }
+
     setColor(COLOR_MENU_ITEM);
     cout << "  Enter Registration Number: ";
     resetColor();
@@ -3365,9 +3535,16 @@ void addVehicle()
     cin >> newDistance;
     cin.ignore();
 
-    if (newDistance < 0 || newFuelPerKm < 0 || newCapacity < 0)
+    if (isBlank(newReg) || isBlank(newDriver))
     {
-        printError("Values cannot be negative.");
+        printError("Vehicle registration and driver name cannot be blank.");
+        pauseScreen();
+        return;
+    }
+
+    if (newDistance < 0 || newFuelPerKm < 0 || newCapacity <= 0)
+    {
+        printError("Capacity must be positive; fuel consumption and distance cannot be negative.");
         pauseScreen();
         return;
     }

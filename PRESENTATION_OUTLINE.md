@@ -20,7 +20,7 @@ Programming Fundamentals — Semester 1 Final Project
 - Inventory and low-stock checks; warehouse capacity.
 - Supplier records and purchase orders.
 - Customers, sales orders, shipments, and delivery status.
-- Vehicles, transport costs, and operational reports.
+- Vehicles, transport costs, operational reports, and basic input validation.
 
 ## Slide 4 — Modules and workflow
 
@@ -61,12 +61,13 @@ The application refreshes tables and dashboard values after successful operation
 
 - Up to three records in each category.
 - JSON data is saved locally for the current Windows user; there is no cloud sync or automatic backup.
-- No user accounts, database, or concurrent access.
+- Basic checks reject duplicate IDs, blank details, and missing linked records.
+- No user accounts, database, or concurrent access; validation is basic rather than production-grade.
 
 **Future work**
 
 - Use structured collections if course rules allow; add data export and backups.
-- Strengthen validation and duplicate-ID handling.
+- Improve validation error messages.
 - Add automated tests, backups, and access controls.
 
 ## Slide 9 — Team and closing

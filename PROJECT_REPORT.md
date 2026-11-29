@@ -45,7 +45,7 @@ The program is delivered as a Windows desktop application. The interface is buil
 | Transport | Add and view vehicles and calculate transport costs |
 | Reports | Produce inventory, procurement, sales, shipment, warehouse, transport, and combined reports |
 
-The interface also provides searchable module tables. User input is collected through Qt dialogs; successful operations refresh the visible tables and dashboard.
+The interface also provides searchable module tables. User input is collected through Qt dialogs; successful operations refresh the visible tables and dashboard. Core checks reject duplicate IDs, blank required text, missing supplier/customer/order references, and invalid quantity or capacity values before creating the affected record.
 
 ## 4. Requirements
 
@@ -132,24 +132,27 @@ The packaged CMake project was configured and built successfully with the includ
 | Create a customer, order, and shipment in sequence | Each record appears in its module table |
 | Change a shipment status | The new status appears in the shipment table and report |
 | Close and reopen the application | Saved records reload for the same Windows user |
+| Enter a duplicate supplier ID or whitespace-only customer name | The operation is rejected and no duplicate or incomplete record is added |
+| Create a purchase order, sales order, or shipment with a missing linked record | The operation is rejected; an unsuccessful sales order does not reduce stock |
+| Run `ctest --test-dir build --output-on-failure` after building | Automated persistence and validation regression test passes |
 | Corrupt the local JSON file, then launch | A warning appears, the file is preserved, and saving is disabled until it is repaired or removed |
 | Run with a required `app` plugin/DLL missing | Application may fail to start; restore the complete `app` folder |
 
-These are recommended manual scenarios; they are not represented as an automated test suite.
+The CMake test target checks persistence round-tripping, automatic saves, corrupt-file protection, and representative validation failures. GUI workflows remain suitable for manual demonstration.
 
 ## 8. Limitations
 
 - A maximum of three records per category is supported.
 - Data is local to one Windows user profile; it is not synchronized to other computers or accounts, and there is no automatic backup.
 - There are no user accounts, roles, network synchronization, or concurrent-user support.
-- Input is collected through basic dialogs, and this academic version does not provide production-grade validation or audit trails.
-- Reports operate on the current in-memory session only.
+- Input is collected through basic dialogs; validation covers common required fields, duplicate IDs, and record relationships, but there are no audit trails or production-grade controls.
+- Reports operate on the records loaded in the current application process.
 
 ## 9. Future improvements
 
 - Replace individual record slots with arrays, vectors, or structured record types if the course requirements allow it.
 - Add import/export, backups, or database storage.
-- Add stronger validation, duplicate-ID checks, and clearer error handling.
+- Add broader validation coverage and clearer user-facing error details.
 - Add automated unit and UI tests.
 - Introduce authentication, audit history, and role-based access if the system is extended for real users.
 
