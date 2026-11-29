@@ -25,6 +25,7 @@ The ready-to-run application and its Qt/MinGW runtime files are included. No Qt,
 - `app/` — ready-to-run Windows application and its runtime dependencies.
 - `source/` — C++ project source and CMake configuration.
 - `PROJECT_REPORT.md` — project report.
+- `PROJECT_REPORT.docx` — editable Word report.
 - `PRESENTATION.pptx` — presentation slides.
 - `PRESENTATION_OUTLINE.md` — slide text in a readable, GitHub-friendly format.
 
@@ -39,7 +40,7 @@ The ready-to-run application and its Qt/MinGW runtime files are included. No Qt,
 
 ## Data behavior and scope
 
-This is a Programming Fundamentals demonstration, not a production database system. Records are held in memory and are lost when the application closes. Each record category has a fixed capacity of three entries in the current implementation. Start with an empty session and add records through the relevant module buttons.
+This is a Programming Fundamentals demonstration, not a production database system. The app saves records as JSON under the current Windows user's application-data folder and loads them the next time it starts. Data is local to that Windows account and is not included in the GitHub repository or automatically backed up. Each record category still has a fixed capacity of three entries. A missing data file starts a new empty workspace.
 
 ## Build from source (optional)
 
@@ -48,6 +49,7 @@ The bundled Windows application does not need a developer toolchain. Rebuilding 
 ```powershell
 cmake -S source\QtLogisticsApp -B build
 cmake --build build
+ctest --test-dir build --output-on-failure
 ```
 
 The CMake project links Qt 6 Widgets and includes the original C++ logic through `LegacyBridge.cpp`. See [PROJECT_REPORT.md](PROJECT_REPORT.md) for the architecture, requirements, limitations, and suggested test cases.

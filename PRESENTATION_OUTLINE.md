@@ -52,7 +52,7 @@ The application refreshes tables and dashboard values after successful operation
 
 - Inventory value: quantity × unit price, summed across products.
 - Sales and procurement totals: summed order values.
-- Transport and overall logistics costs: computed from session records.
+- Transport and overall logistics costs: computed from locally saved records.
 - Reports: inventory, procurement, sales, shipments, warehouses, transport, and full logistics.
 
 ## Slide 8 — Limitations and future work
@@ -60,12 +60,12 @@ The application refreshes tables and dashboard values after successful operation
 **Current limitations**
 
 - Up to three records in each category.
-- Session-only memory storage; data resets after closing.
+- JSON data is saved locally for the current Windows user; there is no cloud sync or automatic backup.
 - No user accounts, database, or concurrent access.
 
 **Future work**
 
-- Use structured collections and persistent storage.
+- Use structured collections if course rules allow; add data export and backups.
 - Strengthen validation and duplicate-ID handling.
 - Add automated tests, backups, and access controls.
 

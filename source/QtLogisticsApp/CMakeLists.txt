@@ -26,3 +26,12 @@ target_link_libraries(Z2A_Logistics PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
 set_target_properties(Z2A_Logistics PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(Z2A_Logistics_PersistenceTests
+        tests/PersistenceTests.cpp
+    )
+    target_link_libraries(Z2A_Logistics_PersistenceTests PRIVATE Qt6::Core)
+    add_test(NAME persistence COMMAND Z2A_Logistics_PersistenceTests)
+endif()

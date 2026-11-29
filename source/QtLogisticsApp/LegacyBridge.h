@@ -12,3 +12,5 @@ struct TableData
 QStringList logisticsDashboardValues();
 TableData logisticsModuleData(int moduleIndex);
 QString runLogisticsAction(const QString &action, const QStringList &inputs);
+bool loadLogisticsData(QString &error);
+bool saveLogisticsData(QString &error);

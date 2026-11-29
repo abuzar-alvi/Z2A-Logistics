@@ -14,7 +14,7 @@
 
 Z2A Logistics is a desktop demonstration of common logistics and supply-chain operations. It brings inventory, warehouse, supplier, procurement, customer, sales, shipment, transport, and reporting tasks together in one Qt-based interface. The application is implemented in C++ and demonstrates Programming Fundamentals concepts such as variables, functions, arithmetic, input/output, conditions, loops, and switch-based navigation.
 
-The current application is intentionally small: it supports up to three records in each record category and stores data only for the lifetime of the running program. Its purpose is to demonstrate core programming logic and simple desktop interaction, not to provide durable or multi-user business storage.
+The current application is intentionally small: it supports up to three records in each record category and saves its data locally for the current Windows user. Its purpose is to demonstrate core programming logic and simple desktop interaction, not to provide a shared or production database system.
 
 ## 1. Introduction
 
@@ -78,7 +78,7 @@ The program has two principal parts:
 
 The program represents products, warehouses, suppliers, customers, purchase orders, sales orders, shipments, and vehicles using individual variables for up to three entries of each category. Related values include IDs, names, quantities, prices, capacities, destinations, and statuses.
 
-The implementation does not use a database or file-based storage. Data exists only in program memory during a session and is reset when the application exits.
+The Qt desktop app serializes these fixed slots to a versioned JSON file in the current Windows user's application-data folder. It loads a valid file at startup and atomically saves after data-changing operations. A malformed or unsupported file is preserved and reported rather than silently overwritten. The console-only entry point retains its original session-only behavior.
 
 ### Core calculations
 
@@ -131,7 +131,8 @@ The packaged CMake project was configured and built successfully with the includ
 | Update a product's stock | Updated quantity is shown and low-stock status reflects the new value |
 | Create a customer, order, and shipment in sequence | Each record appears in its module table |
 | Change a shipment status | The new status appears in the shipment table and report |
-| Close and reopen the application | Data is reset; this is expected in the current in-memory design |
+| Close and reopen the application | Saved records reload for the same Windows user |
+| Corrupt the local JSON file, then launch | A warning appears, the file is preserved, and saving is disabled until it is repaired or removed |
 | Run with a required `app` plugin/DLL missing | Application may fail to start; restore the complete `app` folder |
 
 These are recommended manual scenarios; they are not represented as an automated test suite.
@@ -139,15 +140,15 @@ These are recommended manual scenarios; they are not represented as an automated
 ## 8. Limitations
 
 - A maximum of three records per category is supported.
-- Records are lost when the application closes; there is no persistence or backup.
+- Data is local to one Windows user profile; it is not synchronized to other computers or accounts, and there is no automatic backup.
 - There are no user accounts, roles, network synchronization, or concurrent-user support.
 - Input is collected through basic dialogs, and this academic version does not provide production-grade validation or audit trails.
 - Reports operate on the current in-memory session only.
 
 ## 9. Future improvements
 
-- Replace individual record slots with arrays, vectors, or structured record types.
-- Add file or database storage with import, export, and backup.
+- Replace individual record slots with arrays, vectors, or structured record types if the course requirements allow it.
+- Add import/export, backups, or database storage.
 - Add stronger validation, duplicate-ID checks, and clearer error handling.
 - Add automated unit and UI tests.
 - Introduce authentication, audit history, and role-based access if the system is extended for real users.
