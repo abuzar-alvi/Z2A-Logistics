@@ -1,0 +1,13 @@
+# CMake / compiler output
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+build.ninja
+*.obj
+*.o
+
+# Editor-specific workspace state
+.vscode/
+.idea/
